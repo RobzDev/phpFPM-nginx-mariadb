@@ -1,0 +1,52 @@
+services:
+  # Servidor Web
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./html:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - app
+
+  # Lenguaje PHP (Usando tu Dockerfile)
+  app:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    volumes:
+      - ./html:/var/www/html
+      - ./php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./logs/php:/var/log/php
+    environment:
+      - PHP_FPM_LOG_LEVEL=debug
+
+  # Base de Datos
+  db:
+    image: mariadb:latest
+    restart: always
+    environment:
+      MYSQL_DATABASE: tec
+      MYSQL_USER: tec
+      MYSQL_PASSWORD: Tec123.
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  # Administrador de DB
+  phpmyadmin:
+    image: phpmyadmin:latest
+    ports:
+      - "8081:80"
+    environment:
+      - PMA_HOST=db
+      - UPLOAD_LIMIT=128M # Para cumplir el requisito de los 128MB
+    depends_on:
+      - db
+
+volumes:
+  db_data: # Volumen nombrado para persistencia

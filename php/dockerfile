@@ -1,0 +1,8 @@
+# Usamos la imagen oficial de PHP 8.2 con FPM
+FROM php:8.2-fpm
+
+# Instalamos las extensiones requeridas para la conexión a la DB
+RUN docker-php-ext-install mysqli pdo_mysql
+
+# Opcional: Ajustar permisos si es necesario
+WORKDIR /var/www/html
